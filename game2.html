@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+ <html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Avengers Cards</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" type="image/svg+xml">
+    <style>
+      * {
+        box-sizing: border-box;
+        padding: 0;
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #8b0000, #000000, #1e3a8a);
+        color: white;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .menu-screen {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      .menu-card {
+        background: rgba(0, 0, 0, 0.8);
+        border: 2px solid #dc2626;
+        border-radius: 15px;
+        padding: 40px;
+        max-width: 400px;
+        width: 100%;
+        text-align: center;
+      }
+
+      .menu-title {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        background: linear-gradient(45deg, #dc2626, #fbbf24);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .menu-subtitle {
+        color: #d1d5db;
+        margin-bottom: 30px;
+        font-size: 1.1rem;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+        text-align: left;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: white;
+      }
+
+      .form-input, .form-select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #4b5563;
+        border-radius: 8px;
+        background: #374151;
+        color: white;
+        font-size: 16px;
+      }
+
+      .form-input:focus, .form-select:focus {
+        outline: none;
+        border-color: #dc2626;
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2);
+      }
+
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-primary {
+        background: #dc2626;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #b91c1c;
+        transform: translateY(-2px);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        color: #fbbf24;
+        border: 2px solid #fbbf24;
+      }
+
+      .btn-secondary:hover {
+        background: #fbbf24;
+        color: black;
+      }
+
+      .btn-success {
+        background: #16a34a;
+        color: white;
+      }
+
+      .btn-success:hover {
+        background: #15803d;
+      }
+
+      .btn-warning {
+        background: #ca8a04;
+        color: white;
+      }
+
+      .btn-warning:hover {
+        background: #a16207;
+      }
+
+      .game-screen {
+        display: none;
+      }
+
+      .game-header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .game-title {
+        font-size: 3rem;
+        font-weight: bold;
+        margin-bottom: 20px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      .game-stats {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .stat-item {
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .stat-player { background: rgba(0, 0, 0, 0.5); }
+      .stat-score { background: #16a34a; }
+      .stat-mistakes { background: #dc2626; }
+      .stat-time { background: #2563eb; }
+      .stat-difficulty { background: #7c3aed; }
+
+      .grid-container {
+        display: grid;
+        gap: 15px;
+        justify-content: center;
+        margin: 30px auto;
+        max-width: 800px;
+      }
+
+      .grid-easy { grid-template-columns: repeat(3, 1fr); max-width: 300px; }
+      .grid-medium { grid-template-columns: repeat(4, 1fr); max-width: 400px; }
+      .grid-difficult { grid-template-columns: repeat(6, 1fr); max-width: 600px; }
+
+      .card {
+        width: 80px;
+        height: 120px;
+        position: relative;
+        cursor: pointer;
+        perspective: 1000px;
+      }
+
+      .card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        text-align: center;
+        transition: transform 0.6s;
+        transform-style: preserve-3d;
+      }
+
+      .card.flipped .card-inner {
+        transform: rotateY(180deg);
+      }
+
+      .card-front, .card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .card-back {
+        background-image: url(pattern.jpg);
+        border: 3px solid #fbbf24;
+        color: #fbbf24;
+        font-weight: bold;
+        font-size: 12px;
+        flex-direction: column;
+      }
+
+      .card-front {
+        background: white;
+        border: 2px solid #d1d5db;
+        transform: rotateY(180deg);
+      }
+
+      .card-front img {
+        width: 60px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+      }
+
+      .game-controls {
+        text-align: center;
+        margin-top: 30px;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+      }
+
+      .modal-content {
+        background: linear-gradient(135deg, #1f2937, #111827);
+        margin: 5% auto;
+        padding: 30px;
+        border: 2px solid #fbbf24;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+
+      .modal-header {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+
+      .modal-title {
+        color: #fbbf24;
+        font-size: 2rem;
+        margin-bottom: 10px;
+      }
+
+      .close {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        line-height: 1;
+      }
+
+      .close:hover {
+        color: white;
+      }
+
+      .leaderboard-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        margin: 10px 0;
+        background: #374151;
+        border-radius: 10px;
+        border-left: 4px solid #fbbf24;
+      }
+
+      .leaderboard-rank {
+        color: #fbbf24;
+        font-weight: bold;
+        font-size: 1.2rem;
+        margin-right: 15px;
+      }
+
+      .leaderboard-info h4 {
+        margin: 0;
+        color: white;
+      }
+
+      .leaderboard-info p {
+        margin: 5px 0 0 0;
+        color: #9ca3af;
+        font-size: 0.9rem;
+      }
+
+      .leaderboard-stats {
+        text-align: right;
+      }
+
+      .leaderboard-stats p {
+        margin: 2px 0;
+        font-size: 0.9rem;
+      }
+
+      .stat-score-text { color: #10b981; }
+      .stat-mistakes-text { color: #ef4444; }
+      .stat-time-text { color: #3b82f6; }
+
+      .empty-leaderboard {
+        text-align: center;
+        color: #9ca3af;
+        padding: 40px;
+        font-style: italic;
+      }
+
+      @media (max-width: 768px) {
+        .menu-card {
+          margin: 20px;
+          padding: 30px 20px;
+        }
+
+        .game-title {
+          font-size: 2rem;
+        }
+
+        .game-stats {
+          gap: 10px;
+        }
+
+        .stat-item {
+          padding: 6px 12px;
+          font-size: 12px;
+        }
+
+        .card {
+          width: 60px;
+          height: 90px;
+        }
+
+        .card-front img {
+          width: 45px;
+          height: 60px;
+        }
+
+        .grid-easy { max-width: 220px; }
+        .grid-medium { max-width: 280px; }
+        .grid-difficult { max-width: 420px; }
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Menu Screen -->
+      <div id="menuScreen" class="menu-screen">
+        <div class="menu-card">
+          <h1 class="menu-title">Memory Avengers Card</h1>
+          <p class="menu-subtitle">Test your memory with Avengers/Marvel heroes!</p>
+          
+          <div class="form-group">
+            <label for="playerName" class="form-label">Player Name</label>
+            <input type="text" id="playerName" class="form-input" placeholder="Enter your name" maxlength="20">
+          </div>
+          
+          <div class="form-group">
+            <label for="difficulty" class="form-label">Difficulty</label>
+            <select id="difficulty" class="form-select">
+              <option value="easy">Easy (3 pairs)</option>
+              <option value="medium">Medium (6 pairs)</option>
+              <option value="difficult" selected>Difficult (9 pairs)</option>
+            </select>
+          </div>
+          
+          <div style="margin-top: 30px;">
+            <button onclick="startGame()" class="btn btn-primary" style="width: 100%; margin-bottom: 10px;">
+              🎮 Start Game
+            </button>
+            <button onclick="showLeaderboard()" class="btn btn-secondary" style="width: 100%;">
+              🏆 View Leaderboard
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Screen -->
+      <div id="gameScreen" class="game-screen">
+        <div class="game-header">
+          <h1 class="game-title">Memory Avengers Cards</h1>
+          <div class="game-stats">
+            <span class="stat-item stat-player">Player: <span id="currentPlayer"></span></span>
+            <span class="stat-item stat-score">Score: <span id="score">0</span></span>
+            <span class="stat-item stat-mistakes">Mistakes: <span id="mistakes">0</span>/10 </span>
+            <span class="stat-item stat-time">Time: <span id="timer">0:00</span></span>
+            <span class="stat-item stat-difficulty">Difficulty: <span id="currentDifficulty"></span></span>
+          </div>
+        </div>
+
+        <div id="gridContainer" class="grid-container"></div>
+
+        <div class="game-controls">
+          <button onclick="restartGame()" class="btn btn-success"> Restart Game</button>
+          <button onclick="backToMenu()" class="btn btn-secondary"> Back to Menu</button>
+          <button onclick="showLeaderboard()" class="btn btn-warning">🏆 Leaderboard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div id="leaderboardModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <span class="close" onclick="closeLeaderboard()">&times;</span>
+          <h2 class="modal-title">🏆 Leaderboard 🏆</h2>
+        </div>
+        <div id="leaderboardContent"></div>
+      </div>
+    </div>
+
+    <script>
+      // Game variables
+      let currentPlayer = '';
+      let gameStarted = false;
+      let cards = [];
+      let flippedCards = [];
+      let matchedPairs = 0;
+      let score = 0;
+      let mistakes = 0;
+      let gameTime = 0;
+      let gameTimer = null;
+      let lockBoard = false;
+      let currentDifficulty = 'difficult';
+
+      const maxMistakes = 10;
+      const allCards = [
+        { image: 'spiderman.png', name: 'spiderman' },
+        { image: 'assasin.png', name: 'assassin' },
+        { image: 'logan.png', name: 'logan' },
+        { image: 'marvel.png', name: 'whitespiderman' },
+        { image: 'zemo.png', name: 'zemo' },
+        { image: 'superhero.png', name: 'superhero' },
+        { image: 'iron.png', name: 'ironman' },
+        { image: 'avengers.png', name: 'avengers' },
+        { image: 'marvel1.png', name: 'captain' }
+      ];
+
+      // Initialize game
+      function startGame() {
+        const playerNameInput = document.getElementById('playerName').value.trim();
+        if (!playerNameInput) {
+          alert('Please enter your name to start the game!');
+          return;
+        }
+
+        currentPlayer = playerNameInput;
+        currentDifficulty = document.getElementById('difficulty').value;
+        
+        document.getElementById('menuScreen').style.display = 'none';
+        document.getElementById('gameScreen').style.display = 'block';
+        document.getElementById('currentPlayer').textContent = currentPlayer;
+        document.getElementById('currentDifficulty').textContent = currentDifficulty;
+        
+        setupGame();
+        startTimer();
+      }
+
+      function setupGame() {
+        const pairCount = currentDifficulty === 'easy' ? 3 : currentDifficulty === 'medium' ? 6 : 9;
+        const selectedCards = allCards.slice(0, pairCount);
+        cards = [...selectedCards, ...selectedCards];
+        
+        for (let i = cards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [cards[i], cards[j]] = [cards[j], cards[i]];
+        }
+
+        flippedCards = [];
+        matchedPairs = 0;
+        score = 0;
+        mistakes = 0;
+        gameTime = 0;
+        lockBoard = false;
+
+        updateDisplay();
+        generateCards();
+      }
+
+      function generateCards() {
+        const gridContainer = document.getElementById('gridContainer');
+        gridContainer.innerHTML = '';
+        gridContainer.className = `grid-container grid-${currentDifficulty}`;
+
+        cards.forEach((card, index) => {
+          const cardElement = document.createElement('div');
+          cardElement.className = 'card';
+          cardElement.dataset.index = index;
+          cardElement.dataset.name = card.name;
+          
+          cardElement.innerHTML = `
+            <div class="card-inner">
+              <div class="card-back">
+                <div>⚡</div>
+                <div>AVENGERS</div>
+              </div>
+              <div class="card-front">
+                <img src="${card.image}" alt="${card.name}">
+              </div>
+            </div>
+          `;
+          
+          cardElement.addEventListener('click', () => flipCard(index));
+          gridContainer.appendChild(cardElement);
+        });
+      }
+
+      function flipCard(index) {
+        if (lockBoard || flippedCards.includes(index) || flippedCards.length >= 2) return;
+
+        const cardElement = document.querySelector(`[data-index="${index}"]`);
+        cardElement.classList.add('flipped');
+        flippedCards.push(index);
+
+        if (flippedCards.length === 2) {
+          lockBoard = true;
+          setTimeout(checkMatch, 600);
+        }
+      }
+
+      function checkMatch() {
+        const [firstIndex, secondIndex] = flippedCards;
+        const firstCard = cards[firstIndex];
+        const secondCard = cards[secondIndex];
+
+        if (firstCard.name === secondCard.name) {
+          // Match found
+          matchedPairs++;
+          score++;
+          flippedCards = [];
+          lockBoard = false;
+          updateDisplay();
+
+          // Check win condition
+          const totalPairs = currentDifficulty === 'easy' ? 3 : currentDifficulty === 'medium' ? 6 : 9;
+          if (matchedPairs === totalPairs) {
+            setTimeout(() => {
+              stopTimer();
+              saveScore();
+              alert(`Congratulations ${currentPlayer}! You won in ${formatTime(gameTime)}!`);
+            }, 500);
+          }
+        } else {
+          // No match
+          setTimeout(() => {
+            document.querySelector(`[data-index="${firstIndex}"]`).classList.remove('flipped');
+            document.querySelector(`[data-index="${secondIndex}"]`).classList.remove('flipped');
+            flippedCards = [];
+            mistakes++;
+            lockBoard = false;
+            updateDisplay();
+
+            if (mistakes >= maxMistakes) {
+              stopTimer();
+              alert(`Game Over ${currentPlayer}! You made too many mistakes.`);
+            }
+          }, 1200);
+        }
+      }
+
+      function startTimer() {
+        gameTimer = setInterval(() => {
+          gameTime++;
+          document.getElementById('timer').textContent = formatTime(gameTime);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (gameTimer) {
+          clearInterval(gameTimer);
+          gameTimer = null;
+        }
+      }
+
+      function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+      }
+
+      function updateDisplay() {
+        document.getElementById('score').textContent = score;
+        document.getElementById('mistakes').textContent = mistakes;
+      }
+
+      function restartGame() {
+        stopTimer();
+        setupGame();
+        startTimer();
+      }
+
+      function backToMenu() {
+        stopTimer();
+        document.getElementById('gameScreen').style.display = 'none';
+        document.getElementById('menuScreen').style.display = 'flex';
+        document.getElementById('playerName').value = '';
+      }
+
+      // Leaderboard functions
+      function saveScore() {
+        const leaderboard = getLeaderboard();
+        const newEntry = {
+          playerName: currentPlayer,
+          score: score,
+          mistakes: mistakes,
+          difficulty: currentDifficulty,
+          date: new Date().toLocaleDateString(),
+          time: gameTime
+        };
+
+        leaderboard.push(newEntry);
+        
+        leaderboard.sort((a, b) => {
+          if (a.score !== b.score) return b.score - a.score;
+          if (a.mistakes !== b.mistakes) return a.mistakes - b.mistakes;
+          return a.time - b.time;
+        });
+
+        const topLeaderboard = leaderboard.slice(0, 10);
+        localStorage.setItem('avengers-leaderboard', JSON.stringify(topLeaderboard));
+      }
+
+      function getLeaderboard() {
+        const saved = localStorage.getItem('avengers-leaderboard');
+        return saved ? JSON.parse(saved) : [];
+      }
+
+      function showLeaderboard() {
+        const leaderboard = getLeaderboard();
+        const content = document.getElementById('leaderboardContent');
+        
+        if (leaderboard.length === 0) {
+          content.innerHTML = '<div class="empty-leaderboard">No scores yet. Be the first to play!</div>';
+        } else {
+          content.innerHTML = leaderboard.map((entry, index) => `
+            <div class="leaderboard-item">
+              <div style="display: flex; align-items: center;">
+                <span class="leaderboard-rank">#${index + 1}</span>
+                <div class="leaderboard-info">
+                  <h4>${entry.playerName}</h4>
+                  <p>${entry.difficulty} • ${entry.date}</p>
+                </div>
+              </div>
+              <div class="leaderboard-stats">
+                <p class="stat-score-text">Score: ${entry.score}</p>
+                <p class="stat-mistakes-text">Mistakes: ${entry.mistakes}</p>
+                <p class="stat-time-text">Time: ${formatTime(entry.time)}</p>
+              </div>
+            </div>
+          `).join('');
+        }
+        
+        document.getElementById('leaderboardModal').style.display = 'block';
+      }
+
+      function closeLeaderboard() {
+        document.getElementById('leaderboardModal').style.display = 'none';
+      }
+
+      // Close modal when clicking outside
+      window.onclick = function(event) {
+        const modal = document.getElementById('leaderboardModal');
+        if (event.target === modal) {
+          closeLeaderboard();
+        }
+      }
+
+      // Initialize
+      document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('playerName').addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            startGame();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
